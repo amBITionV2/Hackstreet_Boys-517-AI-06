@@ -1,0 +1,87 @@
+A simple yet effective AI model specifically designed for the visually impaired to help them understand the text presented on a certain image by enabling the model to read it out aloud and hence, help the person understand with minimal user intervention. Our model is built using Python, using libraries like pytesseract to extract images from the text and text to speech software like GTTS and Pyttsx3, involving two very important domains of AI, NLP and Computer Vision
+
+Here's the code 
+
+import streamlit as st
+from PIL import Image
+import pyttsx3 
+import pytesseract
+pytesseract.pytesseract.tesseract_cmd=r"D:\TesseractOCR\tesseract.exe"
+from gtts import gTTS
+from IPython.display import Audio  # or use st.audio for Streamlit
+
+st.title("Text-To-Speech AI model with language select")
+uploaded_file=st.file_uploader("Upload Image", type=["png","jpg","jpeg","webp"])
+if uploaded_file:
+    img = Image.open(uploaded_file)
+    st.image(img, caption="Uploaded image", use_column_width=True)
+
+    #available languages
+    ocr_languages = {
+        "English": "eng",
+        "Hindi": "hin",
+        "Bengali": "ben",
+        "Japanese": "jpn",
+        "French": "fra"
+    }
+
+    tts_languages = {
+        "English":"en",
+        "Hindi":"hi",
+        "Bengali":"bn",
+        "Japanese":"ja",
+        "French":"fr"
+        }
+    
+    # Select OCR language
+
+    ocr_choice = st.selectbox("Select OCR Language", list(ocr_languages.keys()))
+    ocr_lang = ocr_languages[ocr_choice]
+
+
+
+
+
+    # Extract text
+
+    st.write("Extracted Text:")
+
+    text = pytesseract.image_to_string(img, lang=ocr_lang)
+
+    st.text_area("Extracted text", text, height=200)
+
+
+
+    # Select TTS language (separate dropdown)
+
+    tts_choice = st.selectbox("Select TTS Language", list(tts_languages.keys()))
+
+    tts_lang = tts_languages[tts_choice]
+
+
+
+    if st.button("Convert to Speech"):
+
+        if text.strip():
+
+            # Text-to-Speech
+
+            tts = gTTS(text, lang=tts_lang)
+
+            tts.save("Output.mp3")
+
+
+
+            # Play audio in Streamlit
+
+            audio_file = open("Output.mp3", "rb")
+
+            st.audio(audio_file.read(), format="audio/mp3", autoplay=True)
+
+        else:
+
+            st.warning("No text extracted!")
+
+else:
+
+    st.write("Please upload an image first.")
